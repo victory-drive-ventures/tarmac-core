@@ -1,0 +1,14 @@
+{
+  "name": "@airlock/tarmac-runtime-router",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Hardware-adaptive, zero-compute model router for @airlock/tarmac: tier selection, 127.0.0.1 loopback inference, SRI-gated WebGPU enclave loading.",
+  "license": "Apache-2.0",
+  "author": "Victory Drive Ventures LLC",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./models.manifest.json": "./config/models.manifest.json",
+    "./policy/*": "./policy/*"
+  }
+}

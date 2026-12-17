@@ -1,0 +1,399 @@
+/*
+ * Tarmac control-plane design system (@airlock/tarmac/ui/control-plane.css).
+ * Apache-2.0. Plain CSS, no build step, no runtime, no network: every value
+ * is a custom property so a host can retheme without forking.
+ *
+ * Surfaces: deep obsidian and slate, 1px hairline borders, glass panels
+ * that degrade to solid where backdrop-filter is unavailable. Type: system
+ * sans for prose, system monospace for every machine value (hashes, kids,
+ * latencies, badges) so columns align and values are never restyled.
+ *
+ * Everything is namespaced `cp-` and scoped to `.cp-root` (or used on any
+ * element directly), so it composes with a host's own stylesheet.
+ */
+
+:root,
+.cp-root {
+	--cp-obsidian-950: #07080b;
+	--cp-obsidian-900: #0b0d12;
+	--cp-slate-850: #10141b;
+	--cp-slate-800: #151a23;
+	--cp-slate-700: #1e2531;
+	--cp-slate-600: #2a3342;
+	--cp-slate-400: #6b778a;
+	--cp-slate-300: #8d98aa;
+	--cp-slate-200: #b8c1cf;
+	--cp-slate-100: #e3e8ef;
+
+	--cp-hairline: rgba(184, 193, 207, 0.12);
+	--cp-hairline-strong: rgba(184, 193, 207, 0.22);
+	--cp-glass: rgba(21, 26, 35, 0.62);
+	--cp-glass-highlight: rgba(255, 255, 255, 0.035);
+
+	/* Semantic status. Each pairs a foreground with a 12% tint and a 32% edge. */
+	--cp-ok: #3ecf8e;
+	--cp-ok-tint: rgba(62, 207, 142, 0.12);
+	--cp-ok-edge: rgba(62, 207, 142, 0.32);
+	--cp-warn: #f2b84b;
+	--cp-warn-tint: rgba(242, 184, 75, 0.12);
+	--cp-warn-edge: rgba(242, 184, 75, 0.32);
+	--cp-deny: #f0616d;
+	--cp-deny-tint: rgba(240, 97, 109, 0.12);
+	--cp-deny-edge: rgba(240, 97, 109, 0.32);
+	--cp-info: #6ea8fe;
+	--cp-info-tint: rgba(110, 168, 254, 0.12);
+	--cp-info-edge: rgba(110, 168, 254, 0.32);
+	--cp-neutral-tint: rgba(141, 152, 170, 0.1);
+	--cp-neutral-edge: rgba(141, 152, 170, 0.28);
+
+	--cp-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--cp-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "Segoe UI Mono", Menlo, Consolas, monospace;
+
+	--cp-radius-sm: 4px;
+	--cp-radius: 8px;
+	--cp-radius-lg: 12px;
+	--cp-space-1: 4px;
+	--cp-space-2: 8px;
+	--cp-space-3: 12px;
+	--cp-space-4: 16px;
+	--cp-space-6: 24px;
+}
+
+.cp-root {
+	background:
+		radial-gradient(1200px 600px at 10% -10%, rgba(110, 168, 254, 0.05), transparent 60%),
+		radial-gradient(900px 500px at 110% 10%, rgba(62, 207, 142, 0.035), transparent 60%),
+		var(--cp-obsidian-950);
+	color: var(--cp-slate-100);
+	font-family: var(--cp-font-sans);
+	font-size: 14px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.cp-panel {
+	position: relative;
+	background: linear-gradient(180deg, var(--cp-glass-highlight), transparent 40%), var(--cp-glass);
+	border: 1px solid var(--cp-hairline);
+	border-radius: var(--cp-radius-lg);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+	.cp-panel {
+		-webkit-backdrop-filter: blur(14px) saturate(120%);
+		backdrop-filter: blur(14px) saturate(120%);
+	}
+}
+
+.cp-panel-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--cp-space-3);
+	padding: var(--cp-space-3) var(--cp-space-4);
+	border-bottom: 1px solid var(--cp-hairline);
+}
+
+.cp-panel-title {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--cp-slate-200);
+}
+
+.cp-panel-body {
+	padding: var(--cp-space-4);
+}
+
+.cp-eyebrow {
+	font-family: var(--cp-font-mono);
+	font-size: 11px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--cp-slate-400);
+}
+
+.cp-muted {
+	color: var(--cp-slate-300);
+}
+
+.cp-mono {
+	font-family: var(--cp-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.cp-grid {
+	display: grid;
+	gap: var(--cp-space-3);
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.cp-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cp-space-2);
+}
+
+/* ---------------------------------------------------------------- badges */
+
+.cp-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 22px;
+	padding: 0 8px;
+	border: 1px solid var(--cp-neutral-edge);
+	border-radius: var(--cp-radius-sm);
+	background: var(--cp-neutral-tint);
+	color: var(--cp-slate-200);
+	font-family: var(--cp-font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.cp-badge[data-tone="ok"] {
+	border-color: var(--cp-ok-edge);
+	background: var(--cp-ok-tint);
+	color: var(--cp-ok);
+}
+
+.cp-badge[data-tone="warn"] {
+	border-color: var(--cp-warn-edge);
+	background: var(--cp-warn-tint);
+	color: var(--cp-warn);
+}
+
+.cp-badge[data-tone="deny"] {
+	border-color: var(--cp-deny-edge);
+	background: var(--cp-deny-tint);
+	color: var(--cp-deny);
+}
+
+.cp-badge[data-tone="info"] {
+	border-color: var(--cp-info-edge);
+	background: var(--cp-info-tint);
+	color: var(--cp-info);
+}
+
+.cp-badge-key {
+	color: var(--cp-slate-400);
+}
+
+/* --------------------------------------------------- status indicators */
+
+.cp-status {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--cp-space-2);
+	font-size: 13px;
+	color: var(--cp-slate-200);
+}
+
+.cp-dot {
+	width: 8px;
+	height: 8px;
+	flex: none;
+	border-radius: 50%;
+	background: var(--cp-slate-400);
+	box-shadow: 0 0 0 3px var(--cp-neutral-tint);
+}
+
+.cp-dot[data-tone="ok"] {
+	background: var(--cp-ok);
+	box-shadow: 0 0 0 3px var(--cp-ok-tint);
+}
+
+.cp-dot[data-tone="warn"] {
+	background: var(--cp-warn);
+	box-shadow: 0 0 0 3px var(--cp-warn-tint);
+}
+
+.cp-dot[data-tone="deny"] {
+	background: var(--cp-deny);
+	box-shadow: 0 0 0 3px var(--cp-deny-tint);
+}
+
+.cp-dot[data-tone="info"] {
+	background: var(--cp-info);
+	box-shadow: 0 0 0 3px var(--cp-info-tint);
+}
+
+/* The primitives strip: one cell per Reef / Jetway / Visa, then any extension cells. */
+.cp-strip {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	border: 1px solid var(--cp-hairline);
+	border-radius: var(--cp-radius);
+	overflow: hidden;
+}
+
+.cp-strip-cell {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: var(--cp-space-3);
+	border-right: 1px solid var(--cp-hairline);
+	background: var(--cp-slate-850);
+}
+
+.cp-strip-cell:last-child {
+	border-right: 0;
+}
+
+.cp-strip-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--cp-slate-100);
+}
+
+.cp-strip-detail {
+	font-family: var(--cp-font-mono);
+	font-size: 11px;
+	color: var(--cp-slate-400);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- tables */
+
+.cp-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: 13px;
+}
+
+.cp-table th {
+	position: sticky;
+	top: 0;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--cp-hairline-strong);
+	background: var(--cp-slate-850);
+	color: var(--cp-slate-400);
+	font-family: var(--cp-font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	text-align: left;
+	text-transform: uppercase;
+}
+
+.cp-table td {
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--cp-hairline);
+	color: var(--cp-slate-200);
+	vertical-align: middle;
+}
+
+.cp-table tbody tr:hover td {
+	background: rgba(255, 255, 255, 0.02);
+}
+
+.cp-table td.cp-mono,
+.cp-table td .cp-hash {
+	font-family: var(--cp-font-mono);
+	font-size: 12px;
+	color: var(--cp-slate-300);
+}
+
+.cp-hash {
+	font-family: var(--cp-font-mono);
+	font-variant-numeric: tabular-nums;
+	word-break: break-all;
+}
+
+/* -------------------------------------------------------------- controls */
+
+.cp-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 30px;
+	padding: 0 12px;
+	border: 1px solid var(--cp-hairline-strong);
+	border-radius: var(--cp-radius-sm);
+	background: var(--cp-slate-800);
+	color: var(--cp-slate-100);
+	font: 500 13px var(--cp-font-sans);
+	cursor: pointer;
+}
+
+.cp-button:hover {
+	border-color: var(--cp-slate-400);
+	background: var(--cp-slate-700);
+}
+
+.cp-button:focus-visible,
+.cp-tab:focus-visible {
+	outline: 2px solid var(--cp-info);
+	outline-offset: 2px;
+}
+
+.cp-tabs {
+	display: flex;
+	gap: 2px;
+	border-bottom: 1px solid var(--cp-hairline);
+}
+
+.cp-tab {
+	padding: 8px 12px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: none;
+	color: var(--cp-slate-300);
+	font: 500 13px var(--cp-font-sans);
+	cursor: pointer;
+}
+
+.cp-tab[aria-selected="true"] {
+	border-bottom-color: var(--cp-info);
+	color: var(--cp-slate-100);
+}
+
+/* ------------------------------------------------ disclosure inspector */
+
+.cp-claim {
+	display: grid;
+	grid-template-columns: minmax(120px, 0.6fr) 1fr auto;
+	align-items: center;
+	gap: var(--cp-space-3);
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--cp-hairline);
+}
+
+.cp-claim:last-child {
+	border-bottom: 0;
+}
+
+.cp-claim-name {
+	font-family: var(--cp-font-mono);
+	font-size: 12px;
+	color: var(--cp-slate-200);
+}
+
+.cp-claim-value[data-redacted="true"] {
+	color: var(--cp-slate-400);
+	font-family: var(--cp-font-mono);
+	font-size: 12px;
+	letter-spacing: 0.1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.cp-button,
+	.cp-tab,
+	.cp-table td {
+		transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+	}
+}

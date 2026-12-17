@@ -1,0 +1,21 @@
+{
+  "format": "vdv.vendor-lock/v1",
+  "scope": "production",
+  "lockfile_sha256": "94a04d46f9a65d026fdcc248eb0a95d62f7588c2cf2641d07c1fa0c1a6cd582d",
+  "count": 3,
+  "packages": {
+    "node_modules/@open-policy-agent/opa-wasm": {
+      "version": "1.10.0",
+      "sha256": "c3204060b21aed294b3e318e5167a8c71cbb766309105468bde2652ecea789b1"
+    },
+    "node_modules/@open-policy-agent/opa-wasm/node_modules/yaml": {
+      "version": "1.10.3",
+      "sha256": "8c8598e4b51bf6dc100bdfda4ec43df47224e37b001b00ed943c1a714822e99f"
+    },
+    "node_modules/sprintf-js": {
+      "version": "1.1.3",
+      "sha256": "1d644de6e144e67fcd67c68f3612180268bd5f66af51d4b0219cd4c17f6ea0ff"
+    }
+  },
+  "missing": []
+}

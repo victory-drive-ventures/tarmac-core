@@ -1,0 +1,69 @@
+{
+  "name": "@airlock/tarmac",
+  "version": "1.12.0",
+  "description": "Tarmac core: offline, zero-centralized-compute enclave runtime -- cross-origin-isolated worker + sandboxed iframe harness, in-worker OPA/Rego Wasm evaluation, and a hash-chained OPFS receipt ledger signed with non-extractable ECDSA P-256 keys.",
+  "license": "Apache-2.0",
+  "author": "Victory Drive Ventures LLC",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./src/enclave/worker-runtime.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./primitives": "./src/primitives/index.ts",
+    "./internal/cove": "./src/internal/cove/index.ts",
+    "./internal/hangar": "./src/internal/hangar/index.ts",
+    "./internal/flightplan": "./src/internal/flightplan/index.ts",
+    "./internal/beacon": "./src/internal/beacon/index.ts",
+    "./internal/tide": "./src/internal/tide/index.ts",
+    "./ui/control-plane.css": "./ui/control-plane.css",
+    "./worker": "./src/enclave/worker-runtime.ts",
+    "./build": "./src/build/compile.ts",
+    "./vite": "./src/build/vite.ts",
+    "./esbuild": "./src/build/esbuild.ts",
+    "./edge": "./src/isolation/edge.ts",
+    "./policies/*": "./policies/*",
+    "./semgrep/primitives.yml": "./semgrep/primitives.yml"
+  },
+  "files": [
+    "src",
+    "policies",
+    "ui",
+    "semgrep",
+    "LICENSE",
+    "README.md",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "@open-policy-agent/opa-wasm": "^1.10.0"
+  },
+  "peerDependencies": {
+    "esbuild": ">=0.25",
+    "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "esbuild": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "vendor:lock": "node scripts/vendor-lock.mjs",
+    "vendor:check": "node scripts/vendor-lock.mjs --check",
+    "typecheck": "tsc -p .",
+    "test:rego": "opa test policies/gate policies/primitives policies/supply packages/runtime-router/policy -v",
+    "test:unit": "vitest run",
+    "test:semgrep": "semgrep scan --error --metrics=off --config semgrep/primitives.yml src test policies ui packages package.json",
+    "verify": "npm run test:semgrep && npm run test:rego && npm run typecheck && npm run test:unit"
+  },
+  "devDependencies": {
+    "@duckdb/duckdb-wasm": "1.32.0",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

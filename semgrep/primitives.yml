@@ -1,0 +1,257 @@
+# @airlock/tarmac primitives guardrails (Apache-2.0), shared by every repo
+# that builds on Tarmac. Consumers run it from their own root:
+#   semgrep scan --error --metrics=off --config node_modules/@airlock/tarmac/semgrep/primitives.yml <paths>
+# Paths are matched relative to the scan target, so rules use **/ prefixes.
+# Tests are excluded where a test must deliberately do the forbidden thing
+# (forging an admission, reading a Visa without DPoP) to prove it is refused.
+rules:
+  # ------------------------------------------------------------- Jetway / Visa / Reef
+  - id: tarmac-jetway-execute-requires-admission
+    message: >-
+      Jetway tool execution must be admitted first in the same function: call
+      `admitJetway(...)` (frame schema + DPoP-bound Visa + Reef taint evaluation) and pass
+      its `admission` to `jetwayExecute`. Executing with an admission from anywhere else
+      skips the Visa/DPoP and Reef checks.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+        - "**/primitives/jetway.ts"
+    patterns:
+      - pattern-either:
+          - pattern: jetwayExecute($FRAME, $ADMISSION, ...)
+          - pattern: $M.execute($FRAME, $ADMISSION, ...)
+      - pattern-not-inside: |
+          $R = await admitJetway(...);
+          ...
+      - pattern-not-inside: |
+          const $R = await admitJetway(...);
+          ...
+      - pattern-not-inside: |
+          $R = await $MW.admit(...);
+          ...
+      - pattern-not-inside: |
+          const $R = await $MW.admit(...);
+          ...
+      - metavariable-regex:
+          metavariable: $ADMISSION
+          regex: (?i).*admission.*
+
+  - id: tarmac-jetway-no-forged-admission
+    message: >-
+      A JetwayAdmission can only come from admitJetway. Casting a value to JetwayAdmission
+      forges one (it would still fail at runtime, but the intent is a bypass).
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+    pattern-either:
+      - pattern: $X as JetwayAdmission
+      - pattern: $X as unknown as JetwayAdmission
+
+  - id: tarmac-visa-requires-dpop
+    message: >-
+      A Visa is never honoured on its own: use `presentVisa(token, dpopProof, ...)`, which
+      verifies the Visa AND a DPoP proof bound to its cnf.jkt. `verifyVisa` alone accepts a
+      stolen bearer token.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+        - "**/primitives/visa.ts"
+    pattern: verifyVisa(...)
+
+  - id: tarmac-reef-no-unstamped-trust
+    message: >-
+      Taint lineage must come from a Reef evaluation, never be asserted: do not hard-code
+      `origin: "trusted/internal"` into a ReefEvaluation or Jetway policy input. Stamp the
+      payload at ingress (`stampReef`) and evaluate it (`evaluateReef`).
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+        - "**/primitives/reef.ts"
+    pattern-either:
+      - pattern: |
+          { ..., evaluated: true, origin: "trusted/internal", ... }
+      - pattern: |
+          { ..., origin: "trusted/internal", verified: true, ... }
+
+  # ---------------------------------------------------------------------- cove
+  - id: tarmac-cove-opfs-chokepoint
+    message: >-
+      Inside the internal subsystems only cove/partition.ts and cove/ledger.ts may open OPFS
+      files. Everything else reads and writes through a taint-partitioned handle
+      (openTaintedMemory over covePartitionBackend) so a handle can never reach another
+      session's or another taint's partition.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      include:
+        - "**/src/internal/**"
+      exclude:
+        - "**/src/internal/cove/partition.ts"
+        - "**/src/internal/cove/ledger.ts"
+    pattern-either:
+      - pattern: navigator.storage.getDirectory(...)
+      - pattern: $D.getFileHandle(...)
+      - pattern: $D.getDirectoryHandle(...)
+      - pattern: $F.createSyncAccessHandle(...)
+      - pattern: openAppendLog(...)
+
+  - id: tarmac-cove-no-cross-partition
+    message: >-
+      Do not address a partition backend with an ad-hoc {session, taint} key: that is how a
+      read crosses sessions or launders taint. Open a TaintedMemory handle for the caller's
+      own partition and use read/write/demote on it.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+        - "**/primitives/memory-hygiene.ts"
+        - "**/internal/cove/partition.ts"
+    pattern-either:
+      - pattern: |
+          $B.get({ ..., session: $S, ... }, ...)
+      - pattern: |
+          $B.set({ ..., session: $S, ... }, ...)
+      - pattern: |
+          $B.keys({ ..., session: $S, ... })
+
+  # -------------------------------------------------------- zero-compute boundary
+  - id: tarmac-zero-compute-no-telemetry
+    message: >-
+      Zero-compute boundary: no third-party telemetry, analytics, session-replay or
+      error-reporting SDKs. Evidence stays in the signed local ledger.
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include:
+        - "**/src/**"
+        - "**/app/**"
+        - "**/substrate/**"
+        - "**/package.json"
+    pattern-regex: '[\x22\x27](@sentry/[^\x22\x27]*|posthog-js|posthog-node|mixpanel(-browser)?|@segment/[^\x22\x27]*|analytics-node|@vercel/analytics|@vercel/speed-insights|@amplitude/[^\x22\x27]*|@datadog/browser-[^\x22\x27]*|newrelic|logrocket|@fullstory/[^\x22\x27]*|react-ga4?|@google-analytics/[^\x22\x27]*|@hotjar/[^\x22\x27]*|heap-api)[\x22\x27]'
+
+  - id: tarmac-zero-compute-no-beacon
+    message: >-
+      navigator.sendBeacon is a fire-and-forget egress channel that bypasses Jetway admission
+      and CSP connect-src review. Hosts that must govern it do so in their egress ring only.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+        - "**/internal/atoll/**"
+    pattern-either:
+      - pattern: navigator.sendBeacon(...)
+      - pattern: $W.navigator.sendBeacon(...)
+
+  # ------------------------------------------------------ step-up / CRL-Lite / licences
+  - id: tarmac-step-up-no-uv-downgrade
+    message: >-
+      High-risk actions need user verification (biometric / PIN), not only presence. Do not
+      call verifyStepUp with requireUserVerification: false.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+    pattern-either:
+      - pattern: |
+          verifyStepUp($C, $A, $K, { ..., requireUserVerification: false, ... })
+
+  - id: tarmac-crl-lite-verify-first
+    message: >-
+      A CRL-Lite filter is only trusted after its signature, issuer, seq and freshness
+      verify. Use verifyCrlLite(...).check (or pollCrlLite), never crlLiteCheck on raw input.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+        - "**/beacon/crl-lite.ts"
+    pattern: crlLiteCheck(...)
+
+  - id: tarmac-license-offline-only
+    message: >-
+      Licence checks are offline: verify the signed licence blob locally against a pinned
+      key. No licence-server callback, phone-home or network I/O of any kind in licence code.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      include:
+        - "**/*licen[cs]e*"
+        - "**/licen[cs]e/**"
+        - "**/licen[cs]ing/**"
+    pattern-either:
+      - pattern: fetch(...)
+      - pattern: $G.fetch(...)
+      - pattern: new XMLHttpRequest(...)
+      - pattern: new WebSocket(...)
+      - pattern: new EventSource(...)
+      - pattern: navigator.sendBeacon(...)
+      - pattern-regex: (from|import|require\()\s*["'](node:)?(http|https|http2|net|tls|dgram|dns|undici|axios|node-fetch|ws)["']
+
+  # ------------------------------------------------------------------ IS_PUBLIC_DEMO
+  - id: tarmac-public-demo-no-runtime-disable
+    message: >-
+      IS_PUBLIC_DEMO can only be turned on at run time, never off: a demo build must not be
+      able to re-enable privileged hooks. Do not assign false to the flag.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+    pattern-either:
+      - pattern: $X.IS_PUBLIC_DEMO = false
+      - pattern: $X.__TARMAC_PUBLIC_DEMO__ = false
+      - pattern: delete $X.IS_PUBLIC_DEMO
+
+  - id: tarmac-public-demo-guard-not-bypassed
+    message: >-
+      privilegedHook / guardPrivilegedHooks take an injectable isDemo only for tests. Passing a
+      constant-false predicate in product code disables the IS_PUBLIC_DEMO guard.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+    pattern-either:
+      - pattern: privilegedHook($N, $F, () => false)
+      - pattern: guardPrivilegedHooks($H, () => false)

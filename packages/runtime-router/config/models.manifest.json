@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "notes": "Hardware tiers for the zero-compute model router. Every model ships unpinned (sha256: null, oms_bundle: null) and unlicensed (license: null): the router refuses to load a model until an operator records the SHA-256 of the exact weight file they downloaded, verifies its OpenSSF Model Signing (OMS) bundle, and records its license. Only Apache-2.0 and MIT are approved by default (license_allowlist); anything else must be approved explicitly. Model ids are the operator's labels; check each against its publisher before pinning.",
+  "safe_headroom_ratio": 0.7,
+  "license_allowlist": [
+    "Apache-2.0",
+    "MIT"
+  ],
+  "loopback": {
+    "host": "127.0.0.1",
+    "allowed_ports": [
+      8080,
+      8081,
+      11434
+    ]
+  },
+  "tiers": {
+    "tier_1_edge": {
+      "rank": 1,
+      "max_ram_gb": 16,
+      "min_ssd_gb": 512,
+      "min_ssd_free_gb": 40,
+      "max_active_params_b": 9,
+      "safe_headroom_gb": 11.2,
+      "models": [
+        {
+          "id": "gemma-4-e4b-it",
+          "family": "gemma-4",
+          "active_params_b": 4,
+          "total_params_b": 8,
+          "ctx": 131072,
+          "quant": {
+            "webllm": "q4f16_1",
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "fast",
+            "fuzzing",
+            "prose"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "qwen4-35b-a3b",
+          "family": "qwen-4",
+          "active_params_b": 3,
+          "total_params_b": 35,
+          "moe": true,
+          "ctx": 262144,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "code",
+            "json",
+            "legislation"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "qwen3.5-9b-instruct",
+          "family": "qwen-4",
+          "active_params_b": 9,
+          "total_params_b": 9,
+          "ctx": 262144,
+          "quant": {
+            "webllm": "q4f16_1",
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "code",
+            "json",
+            "legislation"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "granite-4.2-8b",
+          "family": "granite-4.2",
+          "active_params_b": 8,
+          "total_params_b": 8,
+          "ctx": 131072,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "compliance-checker"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        }
+      ],
+      "quant": {
+        "gguf": [
+          "Q4_K_M"
+        ],
+        "webllm": [
+          "q4f16_1"
+        ]
+      }
+    },
+    "tier_2_mid": {
+      "rank": 2,
+      "min_ram_gb": 32,
+      "max_ram_gb": 48,
+      "max_active_params_b": 35,
+      "models": [
+        {
+          "id": "qwen3.8-27b",
+          "family": "qwen-4",
+          "active_params_b": 27,
+          "total_params_b": 27,
+          "ctx": 262144,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "code",
+            "json"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "nanbeige4.3-33b",
+          "family": "nanbeige",
+          "active_params_b": 33,
+          "total_params_b": 33,
+          "ctx": 131072,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "prose",
+            "reasoning"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "gemma-4-26b-a4b",
+          "family": "gemma-4",
+          "active_params_b": 4,
+          "total_params_b": 26,
+          "moe": true,
+          "ctx": 131072,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "fast",
+            "prose"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        }
+      ],
+      "quant": {
+        "gguf": [
+          "Q4_K_M",
+          "Q5_K_M"
+        ],
+        "webllm": [
+          "q4f16_1"
+        ]
+      }
+    },
+    "tier_3_pro": {
+      "rank": 3,
+      "min_ram_gb": 64,
+      "max_ram_gb": 128,
+      "max_active_params_b": 72,
+      "models": [
+        {
+          "id": "qwen3.8-72b",
+          "family": "qwen-4",
+          "active_params_b": 72,
+          "total_params_b": 72,
+          "ctx": 131072,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "code",
+            "json",
+            "legislation"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "gemma-4-31b",
+          "family": "gemma-4",
+          "active_params_b": 31,
+          "total_params_b": 31,
+          "ctx": 131072,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "prose",
+            "fuzzing"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "llama-3.3-70b-instruct",
+          "family": "llama-3",
+          "active_params_b": 70,
+          "total_params_b": 70,
+          "ctx": 131072,
+          "quant": {
+            "gguf": "Q4_K_M"
+          },
+          "roles": [
+            "compliance-checker",
+            "reasoning"
+          ],
+          "sha256": null,
+          "license": "LicenseRef-Llama-3.3-Community",
+          "oms_bundle": null
+        }
+      ],
+      "quant": {
+        "gguf": [
+          "Q4_K_M",
+          "Q5_K_M",
+          "Q8_0"
+        ],
+        "webllm": [
+          "q4f16_1"
+        ]
+      }
+    },
+    "tier_4_vpc": {
+      "rank": 4,
+      "enterprise_vpc": true,
+      "max_active_params_b": 1000,
+      "models": [
+        {
+          "id": "amazon-ergo",
+          "family": "amazon",
+          "active_params_b": null,
+          "ctx": 131072,
+          "roles": [
+            "reasoning"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "deepseek-v4.1-flash",
+          "family": "deepseek",
+          "active_params_b": null,
+          "ctx": 131072,
+          "roles": [
+            "code"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        },
+        {
+          "id": "glm-5.3",
+          "family": "glm",
+          "active_params_b": null,
+          "ctx": 131072,
+          "roles": [
+            "code",
+            "reasoning"
+          ],
+          "sha256": null,
+          "license": null,
+          "oms_bundle": null
+        }
+      ],
+      "quant": {
+        "gguf": [
+          "Q8_0"
+        ],
+        "webllm": []
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+packaging/.build/
+__pycache__/
+*.tsbuildinfo
+.vite/
+test-results/
+playwright-report/
+state/
+.env
+.env.*
+*.pem
+*.key

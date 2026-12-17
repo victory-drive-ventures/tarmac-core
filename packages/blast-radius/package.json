@@ -1,0 +1,13 @@
+{
+  "name": "@airlock/tarmac-blast-radius",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-compute static dependency graph and transitive compliance blast-radius analyzer for @airlock/tarmac (DuckDB-WASM recursive closure, pure-JS reference engine).",
+  "license": "Apache-2.0",
+  "author": "Victory Drive Ventures LLC",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/duckdb-node.ts"
+  }
+}

@@ -1,0 +1,7 @@
+﻿Tarmac Core (@airlock/tarmac)
+Copyright 2026 Victory Drive Ventures LLC
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party software used at runtime:
+  @open-policy-agent/opa-wasm - Apache License 2.0
